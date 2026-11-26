@@ -1,4 +1,4 @@
-# GILIUS for Raspberry Pi 1 model B and Pi Zero / Zero W
+# GILIUS for Raspberry Pi 1 or Zero
 
 # Do not modify
 gpu_mem=16

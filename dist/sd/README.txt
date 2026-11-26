@@ -1,13 +1,22 @@
 gilius 1.0 - SEGA Mega Drive for Raspberry Pi 1 and Zero
 ========================================================
 
-Gilius turns your trusty old Raspberry Pi 1 Model B or Pi Zero / Zero W
-into an NTSC SEGA Mega Drive / Genesis, with HDMI or composite video
-output and responsive controls that closely match the original hardware,
-thanks to its beam racing implementation. It runs in a bare-metal
-environment and includes a few modern conveniences, such as save states
-(one per game, so as not to spoil you too much), turbo buttons, and a
-choice between the Model 1 and Model 2 sound chips.
+Gilius turns your trusty old Raspberry Pi 1 or Zero into an NTSC SEGA
+Mega Drive / Genesis, with HDMI or composite video output and responsive
+controls that closely match the original hardware, thanks to its beam
+racing implementation. It runs in a bare-metal environment and includes
+a few modern conveniences, such as save states (one per game, so as not
+to spoil you too much), turbo buttons, and a choice between the Model 1
+and Model 2 sound chips.
+
+
+WHAT YOU NEED
+-------------
+
+- Raspberry Pi 1 (Model A, A+, B or B+), Pi Zero or Zero W
+- a CRT TV (composite) or an HDMI TV or monitor
+- a FAT32-formatted SD card
+- one or two USB controllers
 
 
 SET-UP
