@@ -1,0 +1,4 @@
+Raspberry Pi firmware, unmodified: https://github.com/raspberrypi/firmware
+commit 0641c5bf (the one Circle uses): bootcode.bin, start_cd.elf,
+fixup_cd.dat (cut-down, with gpu_mem=16), LICENCE.broadcom.
+make_release.sh copies them to the root of the card.

@@ -1,0 +1,13 @@
+build/
+toolchain/
+circle/
+circle-qemu/
+*.o
+*.d
+*.img
+*.elf
+*.map
+*.zip
+core/picodrive/cpu/cyclone/Cyclone.s
+core/picodrive/cpu/cyclone/cyclone_gen
+!third_party/rpi-firmware/*.elf

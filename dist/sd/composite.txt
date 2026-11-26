@@ -1,0 +1,5 @@
+# Composite: NTSC, 240 progressive lines, 4:3, sound on the jack; HDMI off
+sdtv_mode=16
+sdtv_aspect=1
+hdmi_ignore_hotplug=1
+disable_overscan=1
