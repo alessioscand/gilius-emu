@@ -117,4 +117,4 @@ Built on:
   Circle         Rene Stange
   ZX Origins     Damien Guard (fonts)
 
-SEGA and MEGA DRIVE are trademarks of their respective owner.
+SEGA and MEGA DRIVE are trademarks of their owner.

@@ -488,7 +488,8 @@ boolean CKernel::LoadGame (unsigned nIndex)
 		return FALSE;
 	}
 	m_nLoaded = (int) nIndex;
-	Log ("%s: playing, loaded in %u ms", G.File, (CTimer::GetClockTicks () - t0) / 1000);
+	const unsigned d = ((CTimer::GetClockTicks () - t0) / 1000 + 50) / 100;	// tenths of s
+	Log ("%s: loaded in %u.%u s", G.File, d / 10, d % 10);
 	return TRUE;
 }
 

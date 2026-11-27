@@ -163,8 +163,6 @@ boolean CScanlines::GetGeometry (unsigned *pTop, unsigned *pK)
 	}
 	*pTop = POS0_Y (P.nPos0);
 	*pK = P.nKy;
-	Log ("HVS: game plane %ux%u at %u,%u, %u lines a row", P.nW, P.nH,
-	     POS_W (P.nPos0), *pTop, P.nKy);
 	return TRUE;
 }
 
@@ -258,10 +256,5 @@ boolean CScanlines::Apply (boolean bLog)
 	Wr (w + OV_WORDS, CTL0_END);
 	DataSyncBarrier ();
 	Wr (w, OV_CTL0);
-	if (bLog)
-	{
-		Log ("Scanlines on: list %u, plane @%u over @%u, %ux%u, %u lines a row",
-		     P.nChannel, w, P.nGame, P.nW, P.nH, P.nKy);
-	}
 	return TRUE;
 }

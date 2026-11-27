@@ -44,7 +44,7 @@ int CLogSink::Write (const void *pBuffer, size_t nCount)
 
 CKernel::CKernel (void)
 :	m_Timer (&m_Interrupt),
-	m_Logger (LogNotice, &m_Timer),
+	m_Logger (LogWarning, &m_Timer),	// Circle: warnings and errors only
 	m_USBHCI (&m_Interrupt, &m_Timer, TRUE),
 	m_EMMC (&m_Interrupt, &m_Timer, &m_ActLED),
 	m_Audio (&m_Interrupt),
@@ -140,7 +140,8 @@ boolean CKernel::Initialize (void)
 		return FALSE;
 	}
 	m_CPUThrottle.SetSpeed (CPUSpeedMaximum);
-	Log ("gilius " PROJECT_VERSION ", CPU %u MHz", m_CPUThrottle.GetClockRate () / 1000000);
+	Log ("gilius " PROJECT_VERSION " on %s %uMB, CPU %u MHz", CMachineInfo::Get ()->GetMachineName (),
+	     CMachineInfo::Get ()->GetRAMSize (), m_CPUThrottle.GetClockRate () / 1000000);
 
 	if (!m_Video.Initialize ())
 	{
@@ -204,6 +205,15 @@ void CKernel::SetupRace (void)
 	}
 	const boolean bOK = m_Race.Setup (m_Video.GetDisplayWidth (), m_Video.GetDisplayHeight (), FB_H,
 					  nTop, nK, Report, sizeof Report);
+	if (bOK)
+	{
+		Log ("Beam racing: ready");
+		return;
+	}
+	if (nK)					// details: only when it fails
+	{
+		Log ("HVS: game plane from line %u, %u lines a row", nTop, nK);
+	}
 	for (const char *p = Report; *p; )		// long: split lines
 	{
 		char Line[120];
@@ -214,14 +224,7 @@ void CKernel::SetupRace (void)
 		Log ("%s", Line);
 		p += n;
 	}
-	if (bOK)
-	{
-		Log ("Beam racing: ready, row 0 at line %u, %u lines a row", m_Race.GetTop (), m_Race.GetK ());
-	}
-	else
-	{
-		Log ("Beam racing: not available, vsync");
-	}
+	Log ("Beam racing: not available, vsync");
 }
 
 void CKernel::Run (void)
@@ -288,7 +291,7 @@ void CKernel::ScanGames (void)
 	}
 	f_closedir (&Dir);
 	qsort (m_pGames, m_nGames, sizeof m_pGames[0], CompareGames);
-	Log ("%u games in " PROJECT_DIR, m_nGames);
+	Log ("Games in " PROJECT_DIR ": %u", m_nGames);
 }
 
 unsigned CKernel::LastPlayed (void)

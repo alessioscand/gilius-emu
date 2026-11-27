@@ -11,7 +11,8 @@ ARCH	 = -mcpu=arm1176jzf-s -marm -mfpu=vfp -mfloat-abi=hard
 DEFINES	 = -DEMU_C68K -D_USE_DRZ80 -DNDEBUG \
 	   -D_ASM_DRAW_C -D_ASM_MEMORY_C -D_ASM_YM2612_C -D_ASM_MISC_C \
 	   -D_ASM_CD_MEMORY_C -D_ASM_32X_DRAW -D_ASM_32X_MEMORY_C -DHAVE_ARMv6=1 -DREVISION=\"\"
-CFLAGS	 = $(ARCH) -O3 -std=gnu11 -fno-common -ffast-math -fno-stack-protector \
+# -O2: smaller code, faster in the Pi 1's 16 KB instruction cache
+CFLAGS	 = $(ARCH) -O2 -std=gnu11 -fno-common -ffast-math -fno-stack-protector \
 	   -ffunction-sections -fdata-sections -w -Wno-incompatible-pointer-types \
 	   -I$(PD) -I$(PD)/pico -I$(PD)/zlib -I$(OUT)/gen -I$(OUT)/gen/pico $(DEFINES)
 

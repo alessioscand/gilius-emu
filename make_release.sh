@@ -1,5 +1,5 @@
 #!/bin/bash
-# gilius release package: ./make_release.sh  (run ./build.sh 1 first)
+# gilius release package: ./make_release.sh  (builds the kernel first)
 # Checks the kernel, the firmware and that no user data is included, then
 # writes dist/gilius-<version>-sd.zip with everything that goes on the card.
 set -e
@@ -10,9 +10,8 @@ fail () { echo "ERROR: $*"; exit 1; }
 VERSION=$(sed -n 's/^#define PROJECT_VERSION[[:space:]]*"\(.*\)".*/\1/p' src/project.h)
 [ -n "$VERSION" ] || fail "PROJECT_VERSION not found in src/project.h"
 K=build/rpi1/kernel.img
-[ -f "$K" ] || fail "$K missing: run ./build.sh 1"
-grep -qaF "gilius $VERSION, CPU" "$K" || fail "$K is not version $VERSION: rebuild"
-[ -z "$(find src core/Makefile patches -newer "$K")" ] || fail "$K is older than its sources: run ./build.sh 1"
+./build.sh 1 >/dev/null || fail "build failed: run ./build.sh 1"
+[ -f "$K" ] || fail "$K missing"
 for F in bootcode.bin start_cd.elf fixup_cd.dat LICENCE.broadcom; do
 	[ -f "third_party/rpi-firmware/$F" ] || fail "third_party/rpi-firmware/$F missing"
 done
