@@ -2,6 +2,8 @@
  * gilius - SCANLINES on HDMI, by the HVS alone: a transparent plane over
  * the game's, dark on each row's last lines. While on, pages flip by the
  * plane's address (the firmware's own flips rewrote the list under us).
+ * The firmware still rewrites it now and then: ours is checked at each
+ * frame's end, found by polling while the game draws, never waited for.
  * Also tells where the game's plane is (beam racing).
  */
 #ifndef SCANLINES_H
@@ -22,7 +24,12 @@ public:
 	boolean GetGeometry (unsigned *pTop, unsigned *pK);
 
 	void Set (boolean bOn);
-	void Keep (void)			{ if (m_bOn) Apply (FALSE); }
+
+	// a frame: lost to a firmware rewrite? back now if safe, else pending
+	void Keep (void);
+	// often (each game row): at each frame's end, ours checked, back if
+	// lost: never waited for, lost at most for the rest of a frame
+	void Poll (void)			{ if (m_bOn) PollEnd (); }
 
 	// on: show page nPage (of nPageBytes) by the plane's address;
 	// FALSE: off or not found, the firmware flips
@@ -40,6 +47,9 @@ private:
 	boolean Find (TPlane *pP);
 	boolean Apply (boolean bLog);
 	boolean Fill (const TPlane &P);
+	void Insert (const TPlane &P);
+	boolean AtEnd (void) const;
+	void PollEnd (void);
 
 private:
 	u32		 m_nFbLo, m_nFbHi;	// bus, without the alias bits
@@ -47,6 +57,9 @@ private:
 	u8		*m_pAlloc;
 	u32		*m_pPixels;
 	unsigned	 m_nW, m_nH, m_nKy;	// of the picture made
+	unsigned	 m_nChannel;		// of the game's plane
+	unsigned	 m_nPending;		// frames lost; 0: shown
+	boolean		 m_bEndDone;		// this frame's end checked
 };
 
 #endif

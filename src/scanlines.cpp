@@ -13,6 +13,7 @@ void Log (const char *pFormat, ...);
 #define DISPCTRL(ch)	(0x40 + (ch) * 0x10)
 #define DISPSTAT(ch)	(0x48 + (ch) * 0x10)
 #define SAFE_WAIT_US	40000			// two frames at most
+#define PENDING_MAX	3			// frames lost, then Apply waits
 #define DLIST		0x2000			// the display list memory
 #define DLIST_WORDS	4096
 
@@ -38,14 +39,19 @@ void Log (const char *pFormat, ...);
 
 // the channel's last lines composed, the next frame's list not read yet:
 // the time to change it (a plane added mid-frame has no context: garbage)
-static void WaitSafe (unsigned nChannel)
+static boolean IsSafe (unsigned nChannel)
 {
 	const unsigned nH = read32 (HVS_BASE + DISPCTRL (nChannel)) & 0xFFF;
+	const unsigned L = read32 (HVS_BASE + DISPSTAT (nChannel)) & 0xFFF;
+	return nH > 8 && L + 2 >= nH;
+}
+
+static void WaitSafe (unsigned nChannel)
+{
 	const u32 nStart = read32 (ARM_SYSTIMER_CLO);
 	while (read32 (ARM_SYSTIMER_CLO) - nStart < SAFE_WAIT_US)
 	{
-		const unsigned L = read32 (HVS_BASE + DISPSTAT (nChannel)) & 0xFFF;
-		if (nH > 8 && L + 2 >= nH)
+		if (IsSafe (nChannel))
 		{
 			return;
 		}
@@ -63,7 +69,10 @@ CScanlines::CScanlines (void)
 	m_pPixels (0),
 	m_nW (0),
 	m_nH (0),
-	m_nKy (0)
+	m_nKy (0),
+	m_nChannel (0),
+	m_nPending (0),
+	m_bEndDone (FALSE)
 {
 }
 
@@ -169,6 +178,7 @@ boolean CScanlines::GetGeometry (unsigned *pTop, unsigned *pK)
 void CScanlines::Set (boolean bOn)
 {
 	m_bOn = bOn;
+	m_nPending = 0;
 	if (!Apply (TRUE))
 	{
 		Log ("Scanlines: not set");
@@ -217,6 +227,7 @@ boolean CScanlines::Apply (boolean bLog)
 		if (bLog) Log ("Scanlines: the game's plane not found");
 		return FALSE;
 	}
+	m_nChannel = P.nChannel;
 	if (m_bOn ? P.nOver != 0 : P.nOver == 0)
 	{
 		return TRUE;			// as it should be: the usual case
@@ -243,8 +254,13 @@ boolean CScanlines::Apply (boolean bLog)
 	{
 		return TRUE;
 	}
+	Insert (P);
+	return TRUE;
+}
 
-	// the words first, the old end last
+// the words first, the old end last; only at the frame's end
+void CScanlines::Insert (const TPlane &P)
+{
 	const unsigned w = P.nEnd;
 	const u32 nBus = ((u32) (uintptr) m_pPixels & 0x3FFFFFFF) | BUS_DIRECT;
 	Wr (w + 1, (P.nPos0 & 0x00FFFFFF) | 0xFFu << 24);
@@ -256,5 +272,70 @@ boolean CScanlines::Apply (boolean bLog)
 	Wr (w + OV_WORDS, CTL0_END);
 	DataSyncBarrier ();
 	Wr (w, OV_CTL0);
-	return TRUE;
+}
+
+boolean CScanlines::AtEnd (void) const
+{
+	return IsSafe (m_nChannel);
+}
+
+// ours in the list? if not: back now at the frame's end, else Poll's job;
+// still lost after a few frames (no game rows: menus) the old wait
+void CScanlines::Keep (void)
+{
+	if (!m_bOn)
+	{
+		return;
+	}
+	TPlane P;
+	if (!Find (&P) || P.nOver)
+	{
+		m_nPending = 0;		// shown (or no plane to go over)
+		return;
+	}
+	m_nChannel = P.nChannel;
+	if (P.nKy < 2 || P.nEnd + OV_WORDS + 1 >= DLIST_WORDS || !Fill (P))
+	{
+		m_nPending = 0;
+		return;
+	}
+	if (AtEnd ())
+	{
+		Insert (P);
+		m_nPending = 0;
+		return;				// menus: after the vsync
+	}
+	if (++m_nPending > PENDING_MAX)
+	{
+		m_nPending = 0;
+		Apply (FALSE);
+	}
+}
+
+void CScanlines::PollEnd (void)
+{
+	if (!AtEnd ())
+	{
+		m_bEndDone = FALSE;
+		return;
+	}
+	if (m_bEndDone)
+	{
+		return;
+	}
+	m_bEndDone = TRUE;
+	TPlane P;
+	if (!Find (&P))
+	{
+		return;
+	}
+	m_nPending = 0;
+	if (P.nOver)
+	{
+		return;				// shown, or back by itself
+	}
+	if (P.nKy >= 2 && P.nEnd + OV_WORDS + 1 < DLIST_WORDS && Fill (P))
+	{
+		Insert (P);
+	}
 }

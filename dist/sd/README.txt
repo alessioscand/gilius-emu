@@ -57,14 +57,16 @@ MENU
 
   SAVE STATE, LOAD STATE        one per game
   OPTIONS                       SOUND, PAD, SCANLINES (HDMI),
-                                CONTROLS, POWER OFF
+                                SPRITE LIMIT, CONTROLS, POWER OFF
   RESET, GAME LIST, POWER OFF
 
-  SOUND      MODEL 1: the YM2612 chip, with the distortion and
-             low-pass filter found in the first revision of the console.
-             MODEL 2: the cleaner YM3438 chip.
-  PAD        6 or 3 buttons (some games require a 3-button pad).
-  SCANLINES  ON or OFF, HDMI only.
+  SOUND         MODEL 1: the YM2612 chip, with the distortion and
+                low-pass filter found in the first revision of the console.
+                MODEL 2: the cleaner YM3438 chip.
+  PAD           6 or 3 buttons (some games require a 3-button pad).
+  SCANLINES     ON or OFF, HDMI only.
+  SPRITE LIMIT  ON: 20 sprites per line, as the console.
+                OFF: fewer missing sprites.
 
 
 FILES (in gilius)

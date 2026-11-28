@@ -37,6 +37,8 @@ void emu_unload (void);
 // model 1: YM2612 + low-pass; 2: YM3438
 void emu_set_model (int nModel);
 void emu_set_six_buttons (int bSix);
+// on: at most 20 sprites a line, as the console; off: 27
+void emu_set_sprite_limit (int bOn);
 void emu_set_sound_rate (int nRate);		// per second at 60 fps
 
 void emu_set_pads (uint16_t nPad1, uint16_t nPad2);

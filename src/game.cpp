@@ -9,6 +9,7 @@
 
 static CKernel	*s_pKernel;
 static CRace	*s_pRace;
+static CVideo	*s_pVideo;
 static boolean	 s_bRacing;
 static boolean	 s_bPadsRead;			// this frame
 static boolean	 s_bIdled;			// Housekeeping done, this frame
@@ -57,6 +58,7 @@ static void PadsNow (void)
 static void RowBegin (unsigned y)
 {
 	if (s_bRacing) s_pRace->RowBegin (y);
+	s_pVideo->PollScanlines ();
 }
 
 static void RowEnd (unsigned y)
@@ -501,6 +503,7 @@ void CKernel::RunGame (unsigned nIndex)
 	}
 	s_pKernel = this;
 	s_pRace = &m_Race;
+	s_pVideo = &m_Video;
 	s_bRacing = m_Race.IsReady ();
 	memset (s_Over, 0, sizeof s_Over);
 	memset (s_bOverRow, 0, sizeof s_bOverRow);

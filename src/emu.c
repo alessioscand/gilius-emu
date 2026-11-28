@@ -162,6 +162,18 @@ void emu_set_six_buttons (int bSix)
 	PicoSetInputDevice (1, nPad);
 }
 
+void emu_set_sprite_limit (int bOn)
+{
+	if (bOn)
+	{
+		PicoIn.opt &= ~POPT_DIS_SPRITE_LIM;
+	}
+	else
+	{
+		PicoIn.opt |= POPT_DIS_SPRITE_LIM;
+	}
+}
+
 void emu_set_sound_rate (int nRate)
 {
 	PicoIn.sndRate = nRate;

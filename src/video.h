@@ -44,6 +44,7 @@ public:
 	// HDMI (scanlines.h)
 	void SetScanlines (boolean bOn)		{ m_Scanlines.Set (bOn); }
 	void KeepScanlines (void)		{ m_Scanlines.Keep (); }	// back if a list lost it
+	void PollScanlines (void)		{ m_Scanlines.Poll (); }	// each game row
 	boolean GetPlane (unsigned *pTop, unsigned *pK)	{ return m_Scanlines.GetGeometry (pTop, pK); }
 
 private:

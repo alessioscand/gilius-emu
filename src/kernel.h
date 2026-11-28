@@ -139,6 +139,7 @@ private:
 	boolean			 m_bSixButtons;
 	boolean			 m_bHDMI;
 	boolean			 m_bScanlines;		// HDMI
+	boolean			 m_bSpriteLimit;	// as the console
 
 	// playing
 	struct TPlay

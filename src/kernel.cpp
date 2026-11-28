@@ -57,6 +57,7 @@ CKernel::CKernel (void)
 	m_bSixButtons (TRUE),
 	m_bHDMI (FALSE),
 	m_bScanlines (FALSE),
+	m_bSpriteLimit (TRUE),
 	m_nLog (0),
 	m_nLogKeep (0)
 {
@@ -179,6 +180,7 @@ boolean CKernel::Initialize (void)
 	emu_init (AUDIO_RATE);
 	emu_set_model ((int) m_nModel);
 	emu_set_six_buttons (m_bSixButtons);
+	emu_set_sprite_limit (m_bSpriteLimit);
 	Log (m_Audio.Begin (m_bHDMI) ? "Sound: %s" : "Sound: not started (%s)", m_bHDMI ? "HDMI" : "jack");
 	ScanGames ();
 	if (m_nLog < LogSize / 2)
@@ -397,9 +399,11 @@ void CKernel::LoadConfig (void)
 	else if (strstr (p, "usbpoll=250"))	g_nUSBInterruptPollMs = 4;
 	else if (strstr (p, "usbpoll=native"))	g_nUSBInterruptPollMs = 0;
 	if (strstr (p, "scanlines=1"))		m_bScanlines = TRUE;
+	if (strstr (p, "spritelimit=0"))	m_bSpriteLimit = FALSE;
 	delete [] p;
-	Log ("Settings: model %u, %u buttons, scanlines %s, USB polling %s", m_nModel,
-	     m_bSixButtons ? 6 : 3, m_bScanlines ? "on" : "off", UsbPoll ());
+	Log ("Settings: model %u, %u buttons, scanlines %s, sprite limit %s, USB polling %s",
+	     m_nModel, m_bSixButtons ? 6 : 3, m_bScanlines ? "on" : "off",
+	     m_bSpriteLimit ? "on" : "off", UsbPoll ());
 }
 
 void CKernel::SaveConfig (void)
@@ -407,10 +411,10 @@ void CKernel::SaveConfig (void)
 	char Text[320];
 	unsigned n = (unsigned) snprintf (Text, sizeof Text,
 		"# gilius: model=1 (YM2612, filter) or 2 (YM3438); pad=6 or 3 buttons;\r\n"
-		"# scanlines=1 on, 0 off (HDMI)\r\n"
+		"# scanlines=1 on, 0 off (HDMI); spritelimit=1 as the console, 0 off\r\n"
 		"# usbpoll=500, 250 or native if a pad misbehaves (default 1000 Hz)\r\n"
-		"model=%u\r\npad=%u\r\nscanlines=%u\r\n", m_nModel, m_bSixButtons ? 6 : 3,
-		m_bScanlines ? 1 : 0);
+		"model=%u\r\npad=%u\r\nscanlines=%u\r\nspritelimit=%u\r\n", m_nModel,
+		m_bSixButtons ? 6 : 3, m_bScanlines ? 1 : 0, m_bSpriteLimit ? 1 : 0);
 	if (g_nUSBInterruptPollMs != 1)		// kept as the user wrote it
 	{
 		n += (unsigned) snprintf (Text + n, sizeof Text - n, "usbpoll=%s\r\n", UsbPoll ());

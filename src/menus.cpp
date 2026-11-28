@@ -87,7 +87,7 @@ int CKernel::RunList (unsigned nSel)
 
 // ---- OPTIONS -----------------------------------------------------------------
 
-enum { OpSound, OpPad, OpScan, OpControls, OpPower, OpCount };
+enum { OpSound, OpPad, OpScan, OpSprites, OpControls, OpPower, OpCount };
 
 
 // the menu's items: SCANLINES only on HDMI
@@ -97,6 +97,7 @@ unsigned CKernel::OptionItems (unsigned *pOps)
 	pOps[n++] = OpSound;
 	pOps[n++] = OpPad;
 	if (m_bHDMI) pOps[n++] = OpScan;
+	pOps[n++] = OpSprites;
 	pOps[n++] = OpControls;
 	pOps[n++] = OpPower;
 	return n;
@@ -109,7 +110,7 @@ void CKernel::RunOptions (void)
 	unsigned nSel = 0;
 	u32 nPrev = ~0u;
 	const unsigned nOldModel = m_nModel, nOldScan = m_bScanlines;
-	const boolean bOldSix = m_bSixButtons;
+	const boolean bOldSix = m_bSixButtons, bOldLimit = m_bSpriteLimit;
 	const char *pMsg = "";
 
 	for (unsigned nFrame = 0; ; nFrame++)
@@ -138,11 +139,12 @@ void CKernel::RunOptions (void)
 		DrawOptions (Ops, nItems, nSel, pMsg);
 		ShowUI ();
 	}
-	if (m_nModel != nOldModel || m_bSixButtons != bOldSix || m_bScanlines != nOldScan)
+	if (m_nModel != nOldModel || m_bSixButtons != bOldSix || m_bScanlines != nOldScan
+	    || m_bSpriteLimit != bOldLimit)
 	{
 		SaveConfig ();
-		Log ("Settings: model %u, %u buttons, scanlines %s", m_nModel,
-		     m_bSixButtons ? 6 : 3, m_bScanlines ? "on" : "off");
+		Log ("Settings: model %u, %u buttons, scanlines %s, sprite limit %s", m_nModel,
+		     m_bSixButtons ? 6 : 3, m_bScanlines ? "on" : "off", m_bSpriteLimit ? "on" : "off");
 	}
 }
 
@@ -163,6 +165,11 @@ void CKernel::OptionChange (unsigned nOp, u32 nNew, const char **ppMsg)
 	case OpScan:
 		m_bScanlines = !m_bScanlines;
 		m_Video.SetScanlines (m_bScanlines);
+		break;
+
+	case OpSprites:
+		m_bSpriteLimit = !m_bSpriteLimit;
+		emu_set_sprite_limit (m_bSpriteLimit);
 		break;
 
 	case OpControls:
@@ -194,19 +201,22 @@ void CKernel::DrawOptions (const unsigned *pOps, unsigned nItems, unsigned nSel,
 	TMenuItem Items[OpCount];
 	for (unsigned i = 0; i < nItems; i++)
 	{
-		static const char *const Names[OpCount] = {"SOUND", "PAD", "SCANLINES", "CONTROLS", "POWER OFF"};
+		static const char *const Names[OpCount] = {"SOUND", "PAD", "SCANLINES", "SPRITE LIMIT",
+							     "CONTROLS", "POWER OFF"};
 		const unsigned nOp = pOps[i];
 		Items[i].pLabel = Names[nOp];
 		Items[i].pValue = nOp == OpSound ? (m_nModel == 1 ? "MODEL 1" : "MODEL 2")
 				: nOp == OpPad ? (m_bSixButtons ? "6 BUTTONS" : "3 BUTTONS")
-				: nOp == OpScan ? (m_bScanlines ? "ON" : "OFF") : 0;
+				: nOp == OpScan ? (m_bScanlines ? "ON" : "OFF")
+				: nOp == OpSprites ? (m_bSpriteLimit ? "ON" : "OFF") : 0;
 		Items[i].bDisabled = FALSE;
 	}
 	const unsigned nOp = pOps[nSel];
 	if (!pMsg[0])				// no note: help line
 	{
 		pMsg = nOp == OpSound ? (m_nModel == 1 ? "YM2612, LOW-PASS FILTER" : "YM3438, NO FILTER")
-		     : nOp == OpPad ? (m_bSixButtons ? "SOME GAMES WANT 3" : "") : "";
+		     : nOp == OpPad ? (m_bSixButtons ? "SOME GAMES WANT 3" : "")
+		     : nOp == OpSprites ? (m_bSpriteLimit ? "AS THE CONSOLE" : "FEWER MISSING SPRITES") : "";
 	}
 	static const TButtonHint Hints[2] = {{'A', "CHANGE"}, {'B', "BACK"}};
 	m_pUI->DrawPanelMenu (m_nLoaded >= 0, "OPTIONS", Items, nItems, nSel, pMsg, UI_VALUE,
