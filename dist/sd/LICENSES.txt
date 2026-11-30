@@ -4,7 +4,7 @@ gilius
 gilius - bare metal Sega Mega Drive emulator for the Raspberry Pi 1 and Zero
 Copyright (C) 2026 Alessio Scanderebech
 
-SEGA and MEGA DRIVE are trademarks of their owner. The games are not
+SEGA, MEGA DRIVE and GENESIS are SEGA trademarks. The games are not
 included.
 
 ============================================================================

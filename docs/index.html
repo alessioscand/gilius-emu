@@ -11,10 +11,10 @@
 <meta property="og:site_name" content="gilius">
 <meta property="og:title" content="gilius – bare-metal Mega Drive emulator for Raspberry Pi 1 and Zero">
 <meta property="og:description" content="A Mega Drive on a Raspberry Pi 1 or Zero.">
-<meta property="og:image" content="https://alessioscand.github.io/gilius-emu/img/game.png">
-<meta property="og:image:width" content="720">
-<meta property="og:image:height" content="480">
-<meta property="og:image:alt" content="Gunstar Heroes running on gilius">
+<meta property="og:image" content="https://alessioscand.github.io/gilius-emu/img/crt.jpg">
+<meta property="og:image:width" content="666">
+<meta property="og:image:height" content="444">
+<meta property="og:image:alt" content="Gunstar Heroes on gilius, photographed on a CRT TV">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,6 +119,9 @@ h2 span { color: var(--accent); }
 .shots figure { margin: 0; }
 .shots img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
 .shots figcaption { margin-top: 4px; color: var(--dim); font-size: 12px; }
+.crt       { margin: 14px 0 0; }
+.crt img   { display: block; width: 100%; max-width: 666px; height: auto; border: 1px solid var(--rule); }
+.crt figcaption { margin-top: 4px; color: var(--dim); font-size: 12px; }
 
 .steps            { margin: 0; padding-left: 22px; }
 .steps li         { margin-bottom: 10px; }
@@ -169,9 +172,9 @@ footer b { color: var(--ink); }
 
 <section id="pi">
   <h2><span>01</span> The Pi 1 strikes back</h2>
-  <p><b>gilius</b> turns your trusty old <span class="hl">Raspberry Pi 1</span> or <span class="hl">Zero</span> into an NTSC <span class="hl">SEGA Mega Drive ~ Genesis</span>, with HDMI or composite video output and responsive controls that closely match the original hardware, thanks to its <em>beam racing</em> implementation. It runs in a bare-metal environment and includes a few modern conveniences, such as save states (one per game, so as not to spoil you too much), turbo buttons, and a choice between the Model 1 and Model 2 sound chips.</p>
+  <p><b>gilius</b> turns your trusty old <span class="hl">Raspberry Pi 1</span> or <span class="hl">Zero</span> into an NTSC <span class="hl">SEGA Mega Drive ~ Genesis</span>, with HDMI or composite video output and responsive controls that closely match the original hardware, thanks to its <em>beam racing</em> implementation. It runs in a bare-metal environment and includes a few modern conveniences, such as save states (one per game, to keep it challenging), turbo buttons, a choice between the Model 1 and Model 2 sound chips, and an option to raise the sprite limit.</p>
   <dl class="kv">
-    <dt>Boards</dt> <dd>Pi 1 <small>(Model A, A+, B or B+)</small>, Pi Zero or Zero W</dd>
+    <dt>Boards</dt> <dd>Pi 1 <small>(Model A, A+, B or B+)</small>, Pi Zero <small>(or Zero W)</small></dd>
     <dt>Core</dt>  <dd>PicoDrive <small>(68000 and Z80 in ARM assembly)</small></dd>
     <dt>CPU</dt>   <dd>1000 MHz <small>(Pi 1: safe overclock)</small></dd>
     <dt>Video</dt> <dd>composite, NTSC 240p <small>(or HDMI 1080p)</small></dd>
@@ -183,10 +186,14 @@ footer b { color: var(--ink); }
 <section aria-label="Screenshots">
   <div class="shots">
     <figure><img src="img/game-list.png" width="720" height="480" alt="The game list"><figcaption>Game list</figcaption></figure>
-    <figure><img src="img/game.png" width="720" height="480" alt="Gunstar Heroes in play"><figcaption>Gunstar Heroes</figcaption></figure>
+    <figure><img src="img/crt-list.jpg" srcset="img/crt-list.jpg 1x, img/crt-list@2x.jpg 2x" width="333" height="222" alt="The game list on a CRT TV"><figcaption>Real photo of the game list on a CRT</figcaption></figure>
     <figure><img src="img/in-game-menu.png" width="720" height="480" alt="The in-game menu over the paused game"><figcaption>In-game menu</figcaption></figure>
     <figure><img src="img/options.png" width="720" height="480" alt="The options menu"><figcaption>Options</figcaption></figure>
   </div>
+  <figure class="crt">
+    <img src="img/crt.jpg" width="666" height="444" alt="gilius on a CRT TV" loading="lazy">
+    <figcaption>Real photo of gameplay on a CRT, via the Pi 1 composite</figcaption>
+  </figure>
 </section>
 
 <section id="setup">
@@ -230,9 +237,9 @@ footer b { color: var(--ink); }
 </section>
 
 <footer>
-  <div><b>gilius</b> is a <span class="human">human-led</span>, vibe-coded experiment by <span class="nowrap">A. Scanderebech</span> · <a href="https://github.com/alessioscand/gilius-emu">Source</a></div>
-  <div>Built on PicoDrive, Cyclone, DrZ80, MAME and Circle.<br><span class="nowrap">Font: ZX Origins.</span></div>
-  <div>SEGA and MEGA DRIVE are trademarks of their owner.</div>
+  <div><b>gilius</b> is a <span class="human">human-led</span>, vibe-coded experiment by <span class="nowrap">Alessio Scanderebech</span></div>
+  <div>Built on PicoDrive, Cyclone, DrZ80, MAME and Circle.<br><span class="nowrap">Font: ZX Origins · <a href="https://github.com/alessioscand/gilius-emu">Source</a></span></div>
+  <div>SEGA, MEGA DRIVE and GENESIS are SEGA trademarks.</div>
 </footer>
 
 </div>

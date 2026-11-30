@@ -5,9 +5,9 @@ Gilius turns your trusty old Raspberry Pi 1 or Zero into an NTSC SEGA
 Mega Drive / Genesis, with HDMI or composite video output and responsive
 controls that closely match the original hardware, thanks to its beam
 racing implementation. It runs in a bare-metal environment and includes
-a few modern conveniences, such as save states (one per game, so as not
-to spoil you too much), turbo buttons, and a choice between the Model 1
-and Model 2 sound chips.
+a few modern conveniences, such as save states (one per game, to keep it
+challenging), turbo buttons, a choice between the Model 1 and Model 2
+sound chips, and an option to raise the sprite limit.
 
 
 WHAT YOU NEED
@@ -119,4 +119,4 @@ Built on:
   Circle         Rene Stange
   ZX Origins     Damien Guard (fonts)
 
-SEGA and MEGA DRIVE are trademarks of their owner.
+SEGA, MEGA DRIVE and GENESIS are SEGA trademarks.
