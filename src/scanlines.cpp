@@ -37,11 +37,17 @@ void Log (const char *pFormat, ...);
 #define LINE_ALPHA	0x70
 #define LINE_ALPHA2	0x38
 
+static unsigned s_nDispH[3];		// height: fixed once set, read once
+
 // the channel's last lines composed, the next frame's list not read yet:
 // the time to change it (a plane added mid-frame has no context: garbage)
 static boolean IsSafe (unsigned nChannel)
 {
-	const unsigned nH = read32 (HVS_BASE + DISPCTRL (nChannel)) & 0xFFF;
+	unsigned nH = s_nDispH[nChannel];
+	if (nH <= 8)
+	{
+		nH = s_nDispH[nChannel] = read32 (HVS_BASE + DISPCTRL (nChannel)) & 0xFFF;
+	}
 	const unsigned L = read32 (HVS_BASE + DISPSTAT (nChannel)) & 0xFFF;
 	return nH > 8 && L + 2 >= nH;
 }

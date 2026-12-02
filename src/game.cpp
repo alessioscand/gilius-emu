@@ -19,6 +19,7 @@ static unsigned	 s_nSound;
 // overlay (status, toasts): copied into each row after PicoDrive; 0 = clear
 static u16	 s_Over[GAME_H][GAME_W];
 static boolean	 s_bOverRow[GAME_H];
+static u16	 s_nOverX0[GAME_H], s_nOverX1[GAME_H];	// panel span; none: per pixel
 static u16	*s_pPage;			// page PicoDrive draws in
 static unsigned	 s_nPitch;
 
@@ -68,9 +69,17 @@ static void RowEnd (unsigned y)
 	{
 		u16 *pDst = s_pPage + y * s_nPitch + GAME_X;
 		const u16 *pSrc = s_Over[r];
-		for (unsigned x = 0; x < GAME_W; x++)
+		const unsigned x0 = s_nOverX0[r], x1 = s_nOverX1[r];
+		if (x0 < x1)
 		{
-			if (pSrc[x]) pDst[x] = pSrc[x];
+			memcpy (pDst + x0, pSrc + x0, (x1 - x0) * 2);	// one block
+		}
+		else
+		{
+			for (unsigned x = 0; x < GAME_W; x++)
+			{
+				if (pSrc[x]) pDst[x] = pSrc[x];
+			}
 		}
 	}
 	if (s_bRacing && s_pRace->RowEnd (y))
@@ -87,6 +96,7 @@ static void OverClear (unsigned y0, unsigned nRows)
 	{
 		memset (s_Over[y], 0, sizeof s_Over[y]);
 		s_bOverRow[y] = FALSE;
+		s_nOverX0[y] = s_nOverX1[y] = 0;
 	}
 }
 
@@ -99,6 +109,8 @@ static void OverPanel (int x0, int x1, unsigned y)
 	{
 		for (int px = x0; px < x1; px++) s_Over[py][px] = OV_PANEL;
 		s_bOverRow[py] = TRUE;
+		s_nOverX0[py] = (u16) x0;
+		s_nOverX1[py] = (u16) x1;
 	}
 }
 
@@ -127,6 +139,10 @@ static void OverText (int x, unsigned y, const char *s, u32 c, boolean bPanel = 
 					{
 						s_Over[py][px] = pass ? nColor : OV_SHADOW;
 						s_bOverRow[py] = TRUE;
+						if (px < s_nOverX0[py] || px >= s_nOverX1[py])
+						{
+							s_nOverX0[py] = s_nOverX1[py] = 0;	// off the panel
+						}
 					}
 				}
 			}
@@ -143,16 +159,9 @@ void CKernel::ShowToast (const char *pText)
 
 // ---- screenshot ----------------------------------------------------------------
 
-static u32 Crc32 (u32 c, const u8 *p, u32 n)
-{
-	c = ~c;
-	while (n--)
-	{
-		c ^= *p++;
-		for (unsigned k = 0; k < 8; k++) c = c >> 1 ^ (0xEDB88320u & -(c & 1));
-	}
-	return ~c;
-}
+// zlib's, already in the core: tables, not bit by bit
+extern "C" unsigned long crc32 (unsigned long, const unsigned char *, unsigned);
+extern "C" unsigned long adler32 (unsigned long, const unsigned char *, unsigned);
 
 static u8 s_Png[8 + 25 + 12 + 2 + (GAME_W * 3 + 1 + 5) * GAME_H + 4 + 12 + 12];
 
@@ -166,7 +175,7 @@ static u8 *Be32 (u8 *p, u32 n)
 static u8 *Chunk (u8 *p, u32 nLen)
 {
 	Be32 (p, nLen);
-	return Be32 (p + 8 + nLen, Crc32 (0, p + 4, nLen + 4));
+	return Be32 (p + 8 + nLen, (u32) crc32 (0, p + 4, nLen + 4));
 }
 
 // Select+A: the shown picture (320x224) as gilius/shots/<game>_NNN.png,
@@ -209,7 +218,7 @@ boolean CKernel::SaveShot (void)
 	memcpy (c + 4, "IDAT", 4);
 	u8 *d = c + 8;
 	*d++ = 0x78; *d++ = 0x01;			// zlib, no compression
-	u32 a = 1, b = 0;				// Adler-32
+	u32 a = 1;					// Adler-32
 	const u16 *pPage = m_Video.Shown () + GAME_Y * s_nPitch + GAME_X;
 	for (unsigned y = 0; y < GAME_H; y++)
 	{
@@ -227,13 +236,9 @@ boolean CKernel::SaveShot (void)
 			*d++ = (u8) (G << 2 | G >> 4);
 			*d++ = (u8) (B << 3 | B >> 2);
 		}
-		for (; r < d; r++)
-		{
-			a = (a + *r) % 65521;
-			b = (b + a) % 65521;
-		}
+		a = (u32) adler32 (a, r, (unsigned) (d - r));
 	}
-	d = Be32 (d, b << 16 | a);
+	d = Be32 (d, a);
 	p = Chunk (c, (u32) (d - (c + 8)));
 	memcpy (p + 4, "IEND", 4);
 	p = Chunk (p, 0);
@@ -507,6 +512,8 @@ void CKernel::RunGame (unsigned nIndex)
 	s_bRacing = m_Race.IsReady ();
 	memset (s_Over, 0, sizeof s_Over);
 	memset (s_bOverRow, 0, sizeof s_bOverRow);
+	memset (s_nOverX0, 0, sizeof s_nOverX0);
+	memset (s_nOverX1, 0, sizeof s_nOverX1);
 	memset (&m_Play, 0, sizeof m_Play);
 	m_Play.nPrev[0] = m_Play.nPrev[1] = ~0u;	// held from the list
 	m_Play.nSecond = CTimer::GetClockTicks ();

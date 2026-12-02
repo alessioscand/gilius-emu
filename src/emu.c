@@ -38,7 +38,7 @@ static void LineHook (void)
 // pads read when the game reads ports 1 or 2
 static void PadPort (u32 a)
 {
-	if ((a & 0xffe0) == 0 && ((a >> 1) & 0xf) - 1u < 2u && s_pWantPads)
+	if (s_pWantPads && (a & 0xffe0) == 0 && ((a >> 1) & 0xf) - 1u < 2u)
 	{
 		TEmuPads *pPads = s_pWantPads;
 		s_pWantPads = NULL;
