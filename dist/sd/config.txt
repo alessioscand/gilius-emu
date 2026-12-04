@@ -6,8 +6,9 @@ disable_splash=1
 boot_delay=0
 core_freq_fixed=1
 
-# Sharp pixels
+# Sharp pixels; name in the TV's source list
 scaling_kernel=8
+cec_osd_name=GILIUS
 
 [pi1]
 # Safe "Turbo" overclocking for Pi 1
