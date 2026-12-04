@@ -1,4 +1,4 @@
-gilius 1.0 - SEGA Mega Drive for Raspberry Pi 1 and Zero
+gilius 1.1 - SEGA Mega Drive for Raspberry Pi 1 and Zero
 ========================================================
 
 Gilius turns your trusty old Raspberry Pi 1 or Zero into an NTSC SEGA
